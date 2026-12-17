@@ -109,8 +109,7 @@ function renderTest(msg){
   ${Q3.map((q,i)=>`<div class="wq"><div class="t"><b>(${i+1})</b>${esc(q[0])}</div><textarea data-q3="${i}">${esc(dr.q3[i])}</textarea></div>`).join('')}</div>
   <div class="box"><div class="qh"><b>第4問　パートナーに伝えよう</b><span>20点</span></div>
   <p class="lead">${esc(Q4)}</p><textarea id="q4" style="min-height:160px">${esc(dr.q4)}</textarea></div>
-  <button class="bp wide" id="sub">提出する</button>
-  <p class="sub" style="text-align:center;margin-top:16px"><a href="#grade" style="color:var(--mu)">採点する方はこちら</a></p>`;
+  <button class="bp wide" id="sub">提出する</button>`;
   document.getElementById('nm').oninput=e=>{dr.name=e.target.value;saveDraft()};
   document.getElementById('sto').oninput=e=>{dr.store=e.target.value;saveDraft()};
   app.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>{dr.ox[+b.dataset.ox]=b.dataset.v;saveDraft();
