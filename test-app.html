@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>テスト</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--pk:#d9668a;--pk2:#fdf0f4;--tx:#3a2a30;--mu:#8a7a80;--ln:#eedde3;--bg:#fbf7f9;--ok:#2f8f6b;--ng:#c0504d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Noto Sans JP",sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.6}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--ln);padding:10px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:16px;margin:0;flex:1}
+.kick{font-size:11px;color:var(--pk);font-weight:700;display:block}
+button{font-family:inherit;font-size:14px;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+.bp{background:var(--pk);color:#fff;font-weight:700}
+.bg{background:var(--pk2);color:var(--pk);font-weight:700}
+.bt{background:none;color:var(--mu);padding:6px 8px}
+.wide{width:100%;padding:14px;font-size:16px}
+main{max-width:720px;margin:0 auto;padding:14px 16px 90px}
+input,textarea{font-family:inherit;font-size:16px;border:1px solid var(--ln);border-radius:9px;padding:10px;width:100%;background:#fff;color:var(--tx)}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+.box{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px}
+.qh{display:flex;align-items:baseline;gap:8px;border-left:5px solid var(--pk);padding-left:9px;margin:6px 0 8px}
+.qh b{font-size:16px;flex:1}.qh span{font-size:12px;color:var(--pk);font-weight:700}
+.lead{font-size:13px;color:var(--mu);margin:0 0 8px}
+.ox{border-top:1px solid #f3eaee;padding:10px 0}
+.ox .t{font-size:14px}.ox .t b{color:var(--pk);margin-right:4px}
+.ob{display:flex;gap:8px;margin-top:7px}
+.ob button{flex:1;height:44px;font-size:20px;font-weight:700;background:#fff;border:1.5px solid var(--ln);color:var(--mu)}
+.ob button.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.wq{margin-bottom:12px}.wq .t{font-weight:700;font-size:14px;margin-bottom:5px}.wq .t b{color:var(--pk);margin-right:4px}
+.err{background:#fbeceb;color:var(--ng);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.done{text-align:center;padding:40px 10px}.done .big{font-size:22px;font-weight:700;color:var(--pk);margin-bottom:8px}
+.item{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:block;width:100%;text-align:left}
+.item .nm{font-weight:700;font-size:16px}.item .meta{font-size:12px;color:var(--mu)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:12px;border-radius:20px;padding:2px 9px;background:var(--pk2);color:var(--pk);font-weight:700}
+.chip.ok{background:#e5f4ee;color:var(--ok)}.chip.mu{background:#f1eef0;color:var(--mu)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:#fff;border:1px solid var(--ln);color:var(--mu)}
+.tabs button.on{background:var(--pk);color:#fff;border-color:var(--pk);font-weight:700}
+.ans{background:#f8f5f7;border-radius:9px;padding:8px 10px;white-space:pre-wrap;font-size:14px;min-height:20px}
+.key{font-size:12px;color:var(--mu);background:var(--pk2);border-radius:8px;padding:6px 10px;margin-top:6px}
+.key b{color:var(--pk)}.key ul{margin:2px 0 0;padding-left:1.2em}
+.pts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.pts button{min-width:48px;background:#fff;border:1.5px solid var(--ln);color:var(--mu);font-weight:700}
+.pts button.on{background:var(--pk);border-color:var(--pk);color:#fff}
+.oxr{display:flex;align-items:center;gap:8px;border-top:1px solid #f3eaee;padding:7px 0;font-size:13px}
+.oxr .n{color:var(--pk);font-weight:700;width:22px}.oxr .tx{flex:1}
+.mark{font-weight:700;width:60px;text-align:right}.mark.ok{color:var(--ok)}.mark.ng{color:var(--ng)}
+.total{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--ln);padding:10px 16px;display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.total .s{flex:1;font-weight:700}.total .s span{font-size:22px;color:var(--pk)}
+.sub{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<header><h1><span class="kick">ナイスネイル</span><span id="ttl">テスト</span></h1><span id="hdr"></span></header>
+<main id="app"></main>
+<div id="bar"></div>
+<script>
+const SB = supabase.createClient('https://pklnnihgqjbkytdfgvwr.supabase.co','sb_publishable_IqjrimJcx3OFwJ_teGddxg_Y2JBGBfB');
+const OX=[
+['清掃は、汚れを落とすだけでなく、汚れや不具合がないか点検することも含む。','○'],
+['自分がきちんと清掃していれば、パートナーの清掃状況まで確認する必要はない。','×'],
+['自分で直せない設備の不備は、次に誰かが気づくまで様子を見ておく。','×'],
+['お店がきれいかどうかは、チェックの日にきれいになっていれば問題ない。','×'],
+['SC管理の目的のひとつは、お客様の予約を1件でも多く受け入れることである。','○'],
+['2番は予約状況に関係なく取れるので、SC管理で確認する必要はない。','×'],
+['予約メニューやご要望の確認は、お客様が来店されてからで十分である。','×'],
+['在庫は、足りなくなるよりは多めに持っておけば過剰でも問題はない。','×'],
+['発注したあと、入荷を確認するところまでが発注管理である。','○'],
+['判断に迷って相談したら、そのあとどうなったかも自分で確認する。','○']];
+const Q2KEY=['お客様の予約を1件でも多く受け入れるため','みんなの2番を適切な時間で確保するため','お客様のご要望の確認ミスを防ぐため','メニュー内容の相違で当日施術できない、などをなくすため'];
+const Q3=[
+['お店の設備に不具合を見つけましたが、自分では直せません。あなたはどうしますか？',['すぐに店長・各部門に報告する（ほったらかしにしない）','営業やお客様に影響が出ないよう、その場でできる対応をする','報告したあと、対応されたかを確認する']],
+['SC管理で、予約やシフトの確認に漏れがあることに気づきました。あなたはどうしますか？',['その場で確認・修正する（予約の受け入れや2番に影響が出ないように）','自分で判断できないことは店長・各部門に相談する','同じ漏れが起きないよう、確認のタイミングや方法を見直す']],
+['予約のメニュー内容と、お客様のご要望が合っていないかもしれない予約を見つけました。あなたはどうしますか？',['来店前に内容を確認する（当日施術できない、を防ぐ）','必要に応じて時間や準備を調整する','迷う場合は店長・各部門に相談する']],
+['発注した商材が、予定日になっても届いていません。あなたはどうしますか？',['発注内容・発注できているかを確認する','店長・各部門に報告・相談する','届くまで見届け、施術に影響が出ないよう代わりの対応も考える']],
+['ある商材の在庫が、明らかに多すぎることに気づきました。あなたはどうしますか？',['なぜ多くなったのか（発注量・タイミング）を振り返る','次回の発注量を見直す','期限や劣化に注意し、先に使うなど工夫する。必要なら相談する']]];
+const Q4='「どうして毎日掃除しないといけないの？」とパートナーに聞かれました。5Sが必要な理由を、パートナーに伝えるつもりで書きましょう。';
+const Q4KEY=['5Sが必要な理由を、自分の言葉で説明できている（お客様の安心・衛生と安全・働きやすさ・不具合に早く気づく など）…10点','パートナーに伝わる言い方になっている（押しつけでなく、なぜ必要かが伝わる）…5点','自分も一緒に取り組む・続けられる工夫など、チーフとしての姿勢がある…5点'];
+
+const app=document.getElementById('app'),bar=document.getElementById('bar'),hdr=document.getElementById('hdr');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=d=>{const x=new Date(d);return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`};
+
+/* ===== 受験画面 ===== */
+const DRAFT='chief_test_draft';
+let dr=st.get(DRAFT)||{name:'',store:'',ox:Array(10).fill(''),q2:['','','',''],q3:['','','','',''],q4:''};
+function saveDraft(){st.set(DRAFT,dr)}
+function renderTest(msg){
+  bar.innerHTML='';hdr.innerHTML='';
+  app.innerHTML=`${msg?`<div class="err">${esc(msg)}</div>`:''}
+  <div class="box" style="background:var(--pk2);border-color:var(--pk2)"><div style="font-size:12px;color:var(--pk);font-weight:700">チーフ候補者</div><div style="font-size:18px;font-weight:700">確認テスト（1〜3か月目）</div></div>
+  <div class="box"><label class="f">氏名</label><input id="nm" value="${esc(dr.name)}" placeholder="例）山田 花子">
+  <label class="f">店舗名</label><input id="sto" value="${esc(dr.store)}" placeholder="例）梅田店"></div>
+  <div class="box"><div class="qh"><b>第1問　○×問題</b><span>各3点／30点</span></div>
+  <p class="lead">正しいものには○、まちがっているものには×を選びましょう。</p>
+  ${OX.map((q,i)=>`<div class="ox"><div class="t"><b>${i+1}</b>${esc(q[0])}</div><div class="ob">${['○','×'].map(v=>`<button data-ox="${i}" data-v="${v}" class="${dr.ox[i]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="box"><div class="qh"><b>第2問　SC管理が必要な理由</b><span>各5点／20点</span></div>
+  <p class="lead">SC管理が必要な理由を4つ書きましょう。</p>
+  ${[0,1,2,3].map(i=>`<label class="f">理由 ${i+1}</label><input data-q2="${i}" value="${esc(dr.q2[i])}">`).join('')}</div>
+  <div class="box"><div class="qh"><b>第3問　こんなとき、どうする？</b><span>各6点／30点</span></div>
+  <p class="lead">チーフとして、どう動くかを書きましょう。</p>
+  ${Q3.map((q,i)=>`<div class="wq"><div class="t"><b>(${i+1})</b>${esc(q[0])}</div><textarea data-q3="${i}">${esc(dr.q3[i])}</textarea></div>`).join('')}</div>
+  <div class="box"><div class="qh"><b>第4問　パートナーに伝えよう</b><span>20点</span></div>
+  <p class="lead">${esc(Q4)}</p><textarea id="q4" style="min-height:160px">${esc(dr.q4)}</textarea></div>
+  <button class="bp wide" id="sub">提出する</button>
+  <p class="sub" style="text-align:center;margin-top:16px"><a href="#grade" style="color:var(--mu)">採点する方はこちら</a></p>`;
+  document.getElementById('nm').oninput=e=>{dr.name=e.target.value;saveDraft()};
+  document.getElementById('sto').oninput=e=>{dr.store=e.target.value;saveDraft()};
+  app.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>{dr.ox[+b.dataset.ox]=b.dataset.v;saveDraft();
+    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  app.querySelectorAll('[data-q2]').forEach(el=>el.oninput=()=>{dr.q2[+el.dataset.q2]=el.value;saveDraft()});
+  app.querySelectorAll('[data-q3]').forEach(el=>el.oninput=()=>{dr.q3[+el.dataset.q3]=el.value;saveDraft()});
+  document.getElementById('q4').oninput=e=>{dr.q4=e.target.value;saveDraft()};
+  document.getElementById('sub').onclick=submit;
+}
+async function submit(){
+  if(!dr.name.trim()||!dr.store.trim()){window.scrollTo(0,0);return renderTest('氏名と店舗名を入力してください');}
+  const blank=dr.ox.filter(v=>!v).length+dr.q2.filter(v=>!v.trim()).length+dr.q3.filter(v=>!v.trim()).length+(dr.q4.trim()?0:1);
+  if(!confirm(blank?`まだ答えていない問題が${blank}つあります。このまま提出しますか？`:'提出します。提出したあとは直せません。よろしいですか？'))return;
+  const b=document.getElementById('sub');b.disabled=true;b.textContent='送信中…';
+  const {error}=await SB.rpc('test_submit',{p_name:dr.name,p_store:dr.store,p_answers:{ox:dr.ox,q2:dr.q2,q3:dr.q3,q4:dr.q4}});
+  if(error){b.disabled=false;b.textContent='提出する';alert('送信できませんでした。電波のよいところでもう一度押してください。\n'+error.message);return;}
+  st.set(DRAFT,null);dr={name:'',store:'',ox:Array(10).fill(''),q2:['','','',''],q3:['','','','',''],q4:''};
+  window.scrollTo(0,0);
+  app.innerHTML=`<div class="done"><div class="big">提出しました</div><p>おつかれさまでした！<br>結果は人事からお伝えします。</p></div>`;
+}
+
+/* ===== 採点画面（人事） ===== */
+const CK='chief_test_code';
+let code=null,list=[],tab='submitted';
+async function rpc(fn,args){const {data,error}=await SB.rpc(fn,{p_code:code,...args});if(error)throw new Error(error.message);return data;}
+function renderLogin(msg){
+  bar.innerHTML='';hdr.innerHTML='';
+  app.innerHTML=`${msg?`<div class="err">${esc(msg)}</div>`:''}<div class="box"><div class="qh"><b>採点ログイン</b></div>
+  <p class="lead">評価シートアプリと同じ、人事のログインコードを入力してください。</p>
+  <input id="cd" type="password" autocomplete="off"><div style="height:10px"></div><button class="bp wide" id="lg">ログイン</button></div>
+  <p class="sub" style="text-align:center"><a href="#" style="color:var(--mu)">受験画面にもどる</a></p>`;
+  document.getElementById('lg').onclick=async()=>{code=document.getElementById('cd').value.trim();await loadList(true)};
+}
+async function loadList(fromLogin){
+  try{list=await rpc('test_list',{});try{sessionStorage.setItem(CK,code)}catch(e){}}
+  catch(e){code=null;try{sessionStorage.removeItem(CK)}catch(_){}return renderLogin(fromLogin||e.message.includes('コード')?e.message:'読み込みに失敗しました：'+e.message);}
+  renderList();
+}
+function renderList(){
+  bar.innerHTML='';
+  hdr.innerHTML=`<button class="bt" id="lo">ログアウト</button>`;
+  document.getElementById('lo').onclick=()=>{code=null;try{sessionStorage.removeItem(CK)}catch(e){}location.hash='';};
+  const items=list.filter(t=>t.status===tab);
+  app.innerHTML=`<div class="tabs"><button data-t="submitted" class="${tab==='submitted'?'on':''}">未採点（${list.filter(t=>t.status==='submitted').length}）</button><button data-t="graded" class="${tab==='graded'?'on':''}">採点済み（${list.filter(t=>t.status==='graded').length}）</button></div>
+  ${items.length?items.map(t=>`<button class="item" data-id="${t.id}"><div class="nm">${esc(t.candidate_name)}</div><div class="meta">${esc(t.store)}　提出 ${fmt(t.submitted_at)}</div>
+  <div class="chips"><span class="chip mu">○× ${t.auto_score}/30</span>${t.status==='graded'?`<span class="chip ok">合計 ${t.total}/100</span><span class="chip mu">${esc(t.grader_name||'')}</span>`:''}</div></button>`).join(''):`<p class="lead" style="text-align:center;padding:30px 0">まだありません</p>`}`;
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderList()});
+  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openTest(list.find(t=>t.id===b.dataset.id)));
+}
+function openTest(t){
+  window.scrollTo(0,0);
+  const a=t.answers||{},sc=Object.assign({},t.manual_scores||{});
+  const ptsRow=(k,opts)=>`<div class="pts">${opts.map(p=>`<button data-k="${k}" data-p="${p}" class="${String(sc[k])===String(p)?'on':''}">${p}点</button>`).join('')}</div>`;
+  hdr.innerHTML=`<button class="bt" id="bk">← 一覧</button>`;
+  document.getElementById('bk').onclick=renderList;
+  app.innerHTML=`<div class="box"><div class="nm" style="font-weight:700;font-size:18px">${esc(t.candidate_name)}</div><div class="sub">${esc(t.store)}　提出 ${fmt(t.submitted_at)}</div></div>
+  <div class="box"><div class="qh"><b>第1問　○×問題</b><span>自動採点 ${t.auto_score}/30</span></div>
+  ${OX.map((q,i)=>{const v=(a.ox||[])[i]||'';const ok=v===q[1];return `<div class="oxr"><span class="n">${i+1}</span><span class="tx">${esc(q[0])}</span><span class="mark ${ok?'ok':'ng'}">${esc(v||'未回答')} ${ok?'正解':'→'+q[1]}</span></div>`}).join('')}</div>
+  <div class="box"><div class="qh"><b>第2問　SC管理が必要な理由</b><span>各5点</span></div>
+  <div class="key"><b>正解（順不同）</b><ul>${Q2KEY.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>言い回しが違っても、意味が合っていれば正解。</div>
+  ${[0,1,2,3].map(i=>`<label class="f">理由 ${i+1}</label><div class="ans">${esc((a.q2||[])[i])}</div>${ptsRow('q2_'+(i+1),[0,5])}`).join('')}</div>
+  <div class="box"><div class="qh"><b>第3問　こんなとき、どうする？</b><span>各6点</span></div>
+  ${Q3.map((q,i)=>`<div class="wq"><div class="t"><b>(${i+1})</b>${esc(q[0])}</div><div class="ans">${esc((a.q3||[])[i])}</div>
+  <div class="key"><b>採点のポイント</b>（1つにつき2点が目安）<ul>${q[1].map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>${ptsRow('q3_'+(i+1),[0,2,4,6])}</div>`).join('')}</div>
+  <div class="box"><div class="qh"><b>第4問　パートナーに伝えよう</b><span>20点</span></div>
+  <div class="ans">${esc(a.q4)}</div><div class="key"><b>採点のポイント</b><ul>${Q4KEY.map(k=>`<li>${esc(k)}</li>`).join('')}</ul></div>${ptsRow('q4',[0,5,10,15,20])}</div>
+  <div class="box"><label class="f" style="margin-top:0">コメント（任意）</label><textarea id="cm">${esc(t.grader_comment||'')}</textarea></div>
+  <button class="bt" id="del" style="color:var(--ng)">このテストを削除</button>`;
+  const keys=['q2_1','q2_2','q2_3','q2_4','q3_1','q3_2','q3_3','q3_4','q3_5','q4'];
+  const upd=()=>{const m=keys.reduce((s,k)=>s+(+sc[k]||0),0);const left=keys.filter(k=>sc[k]==null).length;
+    bar.innerHTML=`<div class="total"><div class="s">合計 <span>${t.auto_score+m}</span> / 100<div class="sub">${left?`未採点 ${left}問`:'すべて採点済み'}</div></div><button class="bp" id="sv">保存</button></div>`;
+    document.getElementById('sv').onclick=save;};
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sc[b.dataset.k]=+b.dataset.p;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()});
+  async function save(){
+    const left=keys.filter(k=>sc[k]==null).length;
+    if(left&&!confirm(`まだ点数を入れていない問題が${left}つあります（0点で計算します）。保存しますか？`))return;
+    const s=document.getElementById('sv');s.disabled=true;s.textContent='保存中…';
+    try{const r=await rpc('test_grade',{p_id:t.id,p_scores:sc,p_comment:document.getElementById('cm').value});
+      Object.assign(t,{manual_scores:sc,grader_comment:document.getElementById('cm').value,total:r.total,status:'graded'});
+      await loadList();}catch(e){s.disabled=false;s.textContent='保存';alert('保存できませんでした：'+e.message);}
+  }
+  document.getElementById('del').onclick=async()=>{if(!confirm(`${t.candidate_name}さんのテストを削除します。元に戻せません。よろしいですか？`))return;
+    try{await rpc('test_delete',{p_id:t.id});await loadList();}catch(e){alert('削除できませんでした：'+e.message);}};
+  upd();
+}
+
+function route(){
+  if(location.hash==='#grade'){
+    try{code=sessionStorage.getItem(CK)}catch(e){}
+    document.getElementById('ttl').textContent='テスト 採点';
+    code?loadList():renderLogin();
+  }else{document.getElementById('ttl').textContent='テスト';renderTest();}
+}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
